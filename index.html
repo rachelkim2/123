@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>포들(PO:DL) 경쟁사 분석</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Pretendard', sans-serif;
+      background: #f5f5f0;
+      color: #1a1a1a;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #1a1a1a;
+      color: #fff;
+      padding: 48px 40px 36px;
+    }
+
+    header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #999;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    .section {
+      margin-bottom: 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+
+    .section-header:hover { background: #fafafa; }
+
+    .section-header h2 {
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: #f0f0f0;
+      color: #666;
+    }
+
+    .tag.green { background: #e6f4ea; color: #2e7d32; }
+    .tag.blue { background: #e3f0ff; color: #1565c0; }
+    .tag.orange { background: #fff3e0; color: #e65100; }
+    .tag.purple { background: #f3e5f5; color: #6a1b9a; }
+    .tag.red { background: #fdecea; color: #b71c1c; }
+
+    .arrow {
+      font-size: 14px;
+      color: #aaa;
+      transition: transform 0.2s;
+    }
+
+    .arrow.open { transform: rotate(180deg); }
+
+    .section-body {
+      display: none;
+      padding: 0 24px 24px;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    .section-body.open { display: block; }
+
+    /* Sub toggle */
+    .sub-toggle {
+      margin-top: 12px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #efefef;
+    }
+
+    .sub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      cursor: pointer;
+      background: #fafafa;
+      font-size: 14px;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .sub-header:hover { background: #f4f4f4; }
+
+    .sub-body {
+      display: none;
+      padding: 16px;
+      font-size: 13.5px;
+    }
+
+    .sub-body.open { display: block; }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 13.5px;
+    }
+
+    th {
+      background: #f5f5f0;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      color: #555;
+      border-bottom: 1px solid #e8e8e8;
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f0f0f0;
+      color: #333;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafaf8; }
+
+    .num {
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+
+    .rank1 { color: #e65100; }
+    .rank2 { color: #1565c0; }
+    .rank3 { color: #2e7d32; }
+
+    /* Insight box */
+    .insight {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: #f9f9f6;
+      border-left: 3px solid #1a1a1a;
+      border-radius: 0 8px 8px 0;
+      font-size: 13.5px;
+      color: #444;
+    }
+
+    .insight strong { color: #1a1a1a; }
+
+    /* Flow */
+    .flow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      font-size: 13.5px;
+    }
+
+    .flow-item {
+      padding: 8px 14px;
+      background: #f5f5f0;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .flow-arrow { color: #aaa; font-size: 18px; }
+
+    /* USP list */
+    .usp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .usp-grid { grid-template-columns: 1fr; }
+    }
+
+    .usp-card {
+      padding: 16px;
+      border-radius: 10px;
+      background: #f9f9f6;
+      border: 1px solid #efefef;
+    }
+
+    .usp-card h4 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .usp-card p {
+      font-size: 12.5px;
+      color: #555;
+      line-height: 1.5;
+    }
+
+    .usp-card .keyword {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: #1a1a1a;
+      color: #fff;
+    }
+
+    /* Price tag */
+    .price {
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+
+    .price-old {
+      text-decoration: line-through;
+      color: #bbb;
+      font-size: 12px;
+      margin-left: 4px;
+    }
+
+    .save {
+      font-size: 12px;
+      color: #e65100;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+
+    /* Bullet */
+    ul.dot {
+      padding-left: 18px;
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: #444;
+    }
+
+    ul.dot li { margin-bottom: 6px; }
+
+    .mt { margin-top: 12px; }
+    .label { font-size: 12px; color: #888; font-weight: 500; margin-bottom: 4px; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #f0f0f0;
+      margin: 16px 0;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>포들(PO:DL) 경쟁사 분석</h1>
+  <p>2026.05 · 자사몰 기준 전체 제품 분석</p>
+</header>
+
+<div class="container">
+
+  <!-- 1. 브랜드 개요 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <h2>브랜드 개요 <span class="tag blue">Overview</span></h2>
+      <span class="arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <ul class="dot">
+        <li>브랜드명: PO:DL (포들)</li>
+        <li>포지셔닝: 중저가 K-뷰티 스킨케어</li>
+        <li>슬로건: <strong>피부가 좋아하는 습관</strong></li>
+        <li>브랜드 메시지: 로컬 슈퍼푸드의 에너지로 자극 없이, 부드러운 감각으로 완성되는 스킨케어</li>
+        <li>총 SKU: 단품 13종 + 기획세트 6종 = 총 26개 상품 (자사몰 기준)</li>
+        <li>가격대: 6,000원(마스크 단품) ~ 39,900원(에센스 패드)</li>
+      </ul>
+      <div class="insight">
+        <strong>핵심 구조:</strong> 마스크팩으로 고객 유입 → 밤 라인으로 객단가 업셀
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 제품 라인 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <h2>제품 라인 구성 <span class="tag green">4개 라인</span></h2>
+      <span class="arrow">▾</span>
+    </div>
+    <div class="section-body">
+
+      <div class="sub-toggle">
+        <div class="sub-header" onclick="toggleSub(this)">
+          🌾 청보리 라인 <span class="arrow">▾</span>
+        </div>
+        <div class="sub-body">
+          <p class="label">핵심 키워드: 수분 + 속광</p>
+          <table>
+            <tr><th>제품</th><th>가격</th></tr>
+            <tr><td>청보리 히알루로닉 프로즌40 에센스 패드</td><td class="price">39,900원</td></tr>
+            <tr><td>청보리 히알루론산 워터팡 젤리토너</td><td class="price">21,000원</td></tr>
+            <tr><td>청보리 히알좀 수분팩 (4매)</td><td class="price">22,000원</td></tr>
+          </table>
+          <div class="insight mt">청보리 추출물 + 히알루론산 / 프로즌40 동결 기술 / 보습 기반 광채 포지셔닝</div>
+        </div>
+      </div>
+
+      <div class="sub-toggle">
+        <div class="sub-header" onclick="toggleSub(this)">
+          🌙 밤(BAM) 라인 <span class="arrow">▾</span>
+        </div>
+        <div class="sub-body">
+          <p class="label">핵심 키워드: 모공 + 클렌징 루틴</p>
+          <table>
+            <tr><th>제품</th><th>가격</th><th>비고</th></tr>
+            <tr><td>밤 PHA 포어 pH 밸런스 토너 패드 70매</td><td class="price">24,700원</td><td><span class="tag orange">NEW · 현재 주력</span></td></tr>
+            <tr><td>2X 프레시 밤 밤투폼</td><td class="price">24,500원</td><td><span class="tag red">Hero SKU</span></td></tr>
+            <tr><td>밤 콜라겐 언빌리 버블 버블앰플</td><td class="price">27,000원</td><td><span class="tag purple">박한별PICK</span></td></tr>
+          </table>
+          <div class="insight mt">클렌징 → 패드 → 앰플 풀 스텝케어 / 밤껍질 추출물 + PHA + AHA + BHA / 모공·블랙헤드 포지셔닝</div>
+        </div>
+      </div>
+
+      <div class="sub-toggle">
+        <div class="sub-header" onclick="toggleSub(this)">
+          🌾 오트 세라마이드 라인 <span class="arrow">▾</span>
+        </div>
+        <div class="sub-body">
+          <p class="label">핵심 키워드: 피부 장벽 리페어</p>
+          <table>
+            <tr><th>제품</th><th>가격</th><th>비고</th></tr>
+            <tr><td>오트 세라마이드 쉴드팩 (4매)</td><td class="price">22,000원</td><td></td></tr>
+            <tr><td>오트 세라마이드 올데이 벨벳 크림</td><td class="price">32,000원</td><td><span class="tag">품절</span></td></tr>
+          </table>
+          <div class="insight mt">4세대 장벽 크림 / 세라마이드 / 민감·건조 피부 장벽 회복 포지셔닝</div>
+        </div>
+      </div>
+
+      <div class="sub-toggle">
+        <div class="sub-header" onclick="toggleSub(this)">
+          🌾 라이스 라인 <span class="arrow">▾</span>
+        </div>
+        <div class="sub-body">
+          <p class="label">핵심 키워드: 톤업 + 고기능 성분</p>
+          <table>
+            <tr><th>제품</th><th>가격</th><th>비고</th></tr>
+            <tr><td>라이스 PDRN 워터리 선세럼</td><td class="price">25,000원</td><td><span class="tag orange">TAPPING</span></td></tr>
+            <tr><td>라이스 글루타티온 톤업팩 (4매)</td><td class="price">22,000원</td><td></td></tr>
+          </table>
+          <div class="insight mt">PDRN 4X 농축 / 글루타티온 9.9ppm / Sun Bloom Tech / 미백+선케어 2in1 포지셔닝</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. 단독 제품 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <h2>단독 제품 (라인 없음) <span class="tag">3종</span></h2>
+      <span class="arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <table>
+        <tr><th>제품</th><th>1매</th><th>4매 세트</th><th>비고</th></tr>
+        <tr>
+          <td><strong>2X 톤결광 케어 하이드로겔팩</strong></td>
+          <td class="price">6,000원</td>
+          <td class="price">22,000원</td>
+          <td><span class="tag red">캐시카우 · 첫 제품 추정</span></td>
+        </tr>
+        <tr>
+          <td>레드빈 판테놀 쿨핏 젤프팅 팥빙수팩</td>
+          <td class="price">6,000원</td>
+          <td class="price">22,000원</td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>모공 브러시</td>
+          <td class="price">13,500원</td>
+          <td>-</td>
+          <td></td>
+        </tr>
+      </table>
+      <div class="insight mt">
+        <strong>2X 하이드로겔팩:</strong> URL ID /31/로 브랜드 최초 등록 상품 추정. 리뷰 6,707개로 전체 1위. 톤·결·광 올인원 + 광채 소구.
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 리뷰수 순위 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <h2>단품 리뷰수 순위 <span class="tag blue">13개 제품</span></h2>
+      <span class="arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <table>
+        <tr><th>순위</th><th>제품</th><th>라인</th><th>리뷰수</th></tr>
+        <tr><td class="rank1">1</td><td><strong>2X 톤결광 케어 하이드로겔팩</strong></td><td>단독</td><td class="num rank1">6,707</td></tr>
+        <tr><td class="rank2">2</td><td><strong>2X 프레시 밤 밤투폼</strong></td><td>밤</td><td class="num rank2">6,268</td></tr>
+        <tr><td class="rank3">3</td><td><strong>밤 콜라겐 언빌리 버블앰플</strong></td><td>밤</td><td class="num rank3">4,104</td></tr>
+        <tr><td>4</td><td>레드빈 판테놀 쿨핏 젤프팅 팥빙수팩</td><td>단독</td><td class="num">2,323</td></tr>
+        <tr><td>5</td><td>오트 세라마이드 쉴드팩</td><td>오트</td><td class="num">2,228</td></tr>
+        <tr><td>6</td><td>라이스 PDRN 워터리 선세럼</td><td>라이스</td><td class="num">1,921</td></tr>
+        <tr><td>7</td><td>라이스 글루타티온 톤업팩</td><td>라이스</td><td class="num">1,763</td></tr>
+        <tr><td>8</td><td>오트 세라마이드 올데이 벨벳 크림</td><td>오트</td><td class="num">1,411</td></tr>
+        <tr><td>9</td><td>청보리 히알좀 수분팩</td><td>청보리</td><td class="num">1,493</td></tr>
+        <tr><td>10</td><td>청보리 프로즌40 에센스 패드</td><td>청보리</td><td class="num">1,271</td></tr>
+        <tr><td>11</td><td>청보리 히알루론산 워터팡 젤리토너</td><td>청보리</td><td class="num">958</td></tr>
+        <tr><td>12</td><td>모공 브러시</td><td>단독</td><td class="num">847</td></tr>
+        <tr><td>13</td><td>밤 PHA 포어 토너 패드</td><td>밤</td><td class="num">5 (신제품)</td></tr>
+      </table>
+
+      <div class="insight mt">
+        <strong>라인별 합산:</strong> 밤 10,377 · 단독 9,877 · 청보리 3,722 · 라이스 3,684 · 오트 3,639
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 기획세트 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <h2>기획세트 구성 <span class="tag green">6종</span></h2>
+      <span class="arrow">▾</span>
+    </div>
+    <div class="section-body">
+
+      <div class="sub-toggle">
+        <div class="sub-header" onclick="toggleSub(this)">모공 블랙헤드 2종 세트 — 41,600원 <span class="arrow">▾</span></div>
+        <div class="sub-body">
+          <table>
+            <tr><th>구성품</th><th>단품가</th></tr>
+            <tr><td>밤 밤투폼</td><td>24,500원</td></tr>
+            <tr><td>밤 PHA 포어 토너 패드 70매</td><td>24,700원</td></tr>
+            <tr><td><strong>단품 합계</strong></td><td><strong>49,200원</strong> <span class="save">→ 7,600원 절약</span></td></tr>
+          </table>
+          <div class="insight mt">밤 라인 2종 묶음</div>
+        </div>
+      </div>
+
+      <div class="sub-toggle">
+        <div class="sub-header" onclick="toggleSub(this)">속건조 해결 2종 세트 — 38,800원 <span class="arrow">▾</span></div>
+        <div class="sub-body">
+          <table>
+            <tr><th>구성품</th><th>단품가</th></tr>
+            <tr><td>청보리 에센스 패드 70매</td><td>39,900원</td></tr>
+            <tr><td>청보리 히알좀 수분팩 4매</td><td>22,000원</td></tr>
+            <tr><td><strong>단품 합계</strong></td><td><strong>61,900원</strong> <span class="save">→ 23,100원 절약</span></td></tr>
+          </table>
+          <div class="insight mt">청보리 라인 2종 묶음</div>
+        </div>
+      </div>
+
+      <div class="sub-toggle">
+        <div class="sub-header" onclick="toggleSub(this)">콜라겐 충전 2종 세트 — 41,400원 <span class="arrow">▾</span></div>
+        <div class="sub-body">
+          <table>
+            <tr><th>구성품</th><th>단품가</th></tr>
+            <tr><td>밤 콜라겐 버블앰플</td><td>27,000원</td></tr>
+            <tr><td>2X 톤결광 케어 하이드로겔팩 4매</td><td>22,000원</td></tr>
+            <tr><td><strong>단품 합계</strong></td><td><strong>49,000원</strong> <span class="save">→ 7,600원 절약</span></td></tr>
+          </table>
+          <div class="insight mt">라인 크로스 번들 (밤 + 단독)</div>
+        </div>
+      </div>
+
+      <div class="sub-toggle">
+        <div class="sub-header" onclick="toggleSub(this)">트러블 진정 3종 세트 — 58,500원 <span class="arrow">▾</span></div>
+        <div class="sub-body">
+          <table>
+            <tr><th>구성품</th><th>단품가</th></tr>
+            <tr><td>밤 밤투폼</td><td>24,500원</td></tr>
+            <tr><td>레드빈 팥빙수팩 4매</td><td>22,000원</td></tr>
+            <tr><td>청보리 프로즌 에센스 패드 70매</td><td>39,900원</td></tr>
+            <tr><td><strong>단품 합계</strong></td><td><strong>86,400원</strong> <span class="save">→ 27,900원 절약</span></td></tr>
+          </table>
+          <div class="insight mt">라인 크로스 번들 (밤 + 레드빈 + 청보리)</div>
+        </div>
+      </div>
+
+      <div class="sub-toggle">
+        <div class="sub-header" onclick="toggleSub(this)">곰젤리 스트레스볼 기획세트 — 19,900원 ⭐ 5월 한정 <span class="arrow">▾</span></div>
+        <div class="sub-body">
+          <table>
+            <tr><th>구성품</th><th>단품 환산가</th></tr>
+            <tr><td>라이스 톤업팩 3매</td><td>18,000원</td></tr>
+            <tr><td>오트 세라마이드 쉴드팩 3매</td><td>18,000원</td></tr>
+            <tr><td>청보리 수분팩 3매</td><td>18,000원</td></tr>
+            <tr><td>곰젤리 스트레스볼 (사은품)</td><td>-</td></tr>
+            <tr><td><strong>합계</strong></td><td><strong>54,000원</strong> <span class="save">→ 34,100원 절약</span></td></tr>
+          </table>
+          <div class="insight mt">마스크팩 3종 샘플러 + 굿즈. 체험 유도 목적. 메타 배너 광고 운영 중.</div>
+        </div>
+      </div>
+
+      <div class="sub-toggle">
+        <div class="sub-header" onclick="toggleSub(this)">프리미엄 겔마스크 1+1 기획전 — 28,000원 ⭐ 5월 한정 <span class="arrow">▾</span></div>
+        <div class="sub-body">
+          <table>
+            <tr><th>구성품</th><th>단품가</th></tr>
+            <tr><td>겔마스크 4매 세트 (5종 중 선택)</td><td>22,000원</td></tr>
+            <tr><td>겔마스크 4매 세트 (5종 중 선택)</td><td>22,000원</td></tr>
+            <tr><td><strong>합계</strong></td><td><strong>44,000원</strong> <span class="save">→ 16,000원 절약</span></td></tr>
+          </table>
+          <div class="insight mt">선택형 1+1. 재구매 유도 목적. 메타 배너 광고 운영 중.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 6. 마스크팩 전략 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <h2>마스크팩 캐시카우 전략 <span class="tag orange">핵심 인사이트</span></h2>
+      <span class="arrow">▾</span>
+    </div>
+    <div class="section-body">
+
+      <div class="flow">
+        <div class="flow-item">마스크팩 (저가 소모품)</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-item">반복 구매 + 리뷰 누적</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-item">브랜드 신뢰도 축적</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-item">밤 라인 업셀</div>
+      </div>
+
+      <table style="margin-top:20px">
+        <tr><th>작동 원리</th><th>내용</th></tr>
+        <tr><td>낮은 진입장벽</td><td>1매 6,000원 · 부담 없는 첫 구매</td></tr>
+        <tr><td>소모품 반복구매</td><td>주기 빠름 → 리뷰 자연 누적 → 캐시카우</td></tr>
+        <tr><td>성분별 다변화</td><td>라이스 / 오트 / 청보리 / 레드빈 / 2X → 취향 분산 커버 → 라인 업셀</td></tr>
+        <tr><td>번들 상시 활용</td><td>기획세트 6종 대부분에 마스크팩 포함 → 객단가 보완</td></tr>
+      </table>
+
+      <div class="insight mt">
+        마스크팩 5종 리뷰 합산 <strong>14,514개 = 전체 리뷰의 46%</strong><br/>
+        전체 31,299개 리뷰 중 거의 절반이 마스크팩에서 발생
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 7. 광고 채널 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <h2>광고 채널 & 마케팅 <span class="tag purple">채널별</span></h2>
+      <span class="arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <table>
+        <tr><th>제품</th><th>채널</th><th>특이사항</th></tr>
+        <tr><td>2X 하이드로겔팩</td><td>유튜브 바이럴</td><td>유라PPL, 소유PPL, 다수 진행 (온드미디어 다수)</td></tr>
+        <tr><td>밤투폼</td><td>메타 PAID</td><td>올리브영 1등 소구 / Hero SKU</td></tr>
+        <tr><td>밤 콜라겐 버블앰플</td><td>메타 PAID 롱폼</td><td>박한별PICK · PA 2차 가공 · 후기형</td></tr>
+        <tr><td>밤 PHA 토너 패드</td><td>메타 배너 / 유튜브</td><td>조권PPL / [NEW] 현재 주력 푸시</td></tr>
+        <tr><td>라이스 PDRN 선세럼</td><td>메타 PAID 롱폼</td><td>PA 2차 가공 / TAPPING 단계</td></tr>
+        <tr><td>기획세트 2종</td><td>메타 배너</td><td>곰젤리 세트 + 겔마스크 1+1</td></tr>
+      </table>
+      <div class="insight mt">
+        Paid 롱폼보다 <strong>온드미디어 바이럴 + PA 2차 가공</strong>을 주력으로 운영 중.<br/>
+        자사몰/페이드에서 브랜딩 광고는 거의 없음. 온드에서만 메시지 존재.
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. 올리브영 가격 비교 -->
+  <div class="section">
+    <div class="section-header" onclick="toggle(this)">
+      <h2>하이드로겔 마스크 가격 비교 <span class="tag blue">올리브영 기준</span></h2>
+      <span class="arrow">▾</span>
+    </div>
+    <div class="section-body">
+      <table>
+        <tr><th>브랜드</th><th>제품</th><th>1매 단가</th></tr>
+        <tr><td>VT</td><td>PDRN 하이드로겔 마스크</td><td class="price">2,500원</td></tr>
+        <tr><td>메디힐</td><td>NMF 누드겔 마스크</td><td class="price">~4,000원</td></tr>
+        <tr><td>바이오던스</td><td>바이오 콜라겐 리얼 딥 마스크</td><td class="price">4,750원</td></tr>
+        <tr><td>어나더페이스</td><td>펩타테놀 수분 밸런스 하이드로겔</td><td class="price">~5,000원</td></tr>
+        <tr style="background:#fff8f0"><td><strong>포들</strong></td><td><strong>2X 톤결광 케어 하이드로겔팩</strong></td><td class="price rank1">6,000원 (4매 시 5,500원)</td></tr>
+      </table>
+      <div class="insight mt">
+        올리브영 하이드로겔 대비 <strong>상단 가격 포지션</strong>.<br/>
+        바이오던스/어나더페이스보다 500~1,250원 비쌈에도 리뷰 1위.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function toggle(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('.arrow');
+    body.classList.toggle('open');
+    arrow.classList.toggle('open');
+  }
+
+  function toggleSub(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('.arrow');
+    body.classList.toggle('open');
+    arrow.classList.toggle('open');
+  }
+</script>
+
+</body>
+</html>
